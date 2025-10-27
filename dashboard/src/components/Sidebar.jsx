@@ -14,19 +14,20 @@ import { useNavigate } from "react-router-dom";
 const Sidebar = () => {
   const [show, setShow] = useState(false);
 
-  const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const { isAuthenticated, setIsAuthenticated, setAdmin } = useContext(Context);
 
   const handleLogout = async () => {
     await axios
-      .get("http://localhost:5000/api/v1/user/admin/logout", {
+      .post("http://localhost:4000/api/v1/user/logout", {}, {
         withCredentials: true,
       })
       .then((res) => {
         toast.success(res.data.message);
         setIsAuthenticated(false);
+        setAdmin({});
       })
       .catch((err) => {
-        toast.error(err.response.data.message);
+        toast.error(err.response?.data?.message || "Logout failed");
       });
   };
 

@@ -12,6 +12,9 @@ import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { Context } from "./main";
 import Login from "./Pages/Login";
+import DoctorDashboard from "./Pages/DoctorDashboard";
+import PatientDashboard from "./Pages/PatientDashboard";
+
 const App = () => {
   const { isAuthenticated, setIsAuthenticated, setUser } =
     useContext(Context);
@@ -19,21 +22,19 @@ const App = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const response = await axios.get(
-          "http://localhost:5000/api/v1/user/patient/me",
-          {
-            withCredentials: true,
-          }
+        const { data } = await axios.get(
+          "http://localhost:4000/api/v1/user/me",
+          { withCredentials: true }
         );
         setIsAuthenticated(true);
-        setUser(response.data.user);
+        setUser(data.user);
       } catch (error) {
         setIsAuthenticated(false);
         setUser({});
       }
     };
     fetchUser();
-  }, [isAuthenticated]);
+  }, []);
 
   return (
     <>
@@ -45,6 +46,8 @@ const App = () => {
           <Route path="/about" element={<AboutUs />} />
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
+          <Route path="/patient-dashboard" element={<PatientDashboard />} />
         </Routes>
         <Footer />
         <ToastContainer position="top-center" />

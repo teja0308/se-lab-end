@@ -5,42 +5,49 @@ import { Context } from "../main";
 import { Link, useNavigate, Navigate } from "react-router-dom";
 
 const Login = () => {
-  const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const { isAuthenticated, setIsAuthenticated, setUser } = useContext(Context);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState("Patient");
 
   const navigateTo = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      await axios
-        .post(
-          "http://localhost:5000/api/v1/user/login",
-          { email, password, confirmPassword, role: "Patient" },
-          {
-            withCredentials: true,
-            headers: { "Content-Type": "application/json" },
-          }
-        )
-        .then((res) => {
-          toast.success(res.data.message);
-          setIsAuthenticated(true);
-          navigateTo("/");
-          setEmail("");
-          setPassword("");
-          setConfirmPassword("");
-        });
+      const { data } = await axios.post(
+        "http://localhost:4000/api/v1/user/login",
+        { email, password, role },
+        {
+          withCredentials: true,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+      console.log("Login successful:", data);
+      toast.success(data.message);
+      setIsAuthenticated(true);
+      setUser(data.user);
+
+      // Redirect based on user role
+      console.log("User role:", data.user.role);
+      if (data.user.role === "Doctor") {
+        console.log("Redirecting to doctor dashboard...");
+        navigateTo("/doctor-dashboard");
+      } else if (data.user.role === "Admin") {
+        console.log("Redirecting to admin dashboard...");
+        navigateTo("/dashboard");
+      } else {
+        console.log("Redirecting to home...");
+        navigateTo("/");
+      }
     } catch (error) {
       toast.error(error.response.data.message);
     }
   };
 
-  if (isAuthenticated) {
-    return <Navigate to={"/"} />;
-  }
+  if (isAuthenticated) { return <Navigate to={"/"} />; }
 
   return (
     <>
@@ -52,6 +59,15 @@ const Login = () => {
           voluptas expedita itaque ex, totam ad quod error?
         </p>
         <form onSubmit={handleLogin}>
+          <select 
+            value={role} 
+            onChange={(e) => setRole(e.target.value)}
+            style={{ padding: '12px', marginBottom: '10px', borderRadius: '5px', border: '1px solid #ddd' }}
+          >
+            <option value="Patient">Patient (Student)</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Admin">Admin</option>
+          </select>
           <input
             type="text"
             placeholder="Email"
@@ -63,12 +79,6 @@ const Login = () => {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-          />
-          <input
-            type="password"
-            placeholder="Confirm Password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
           />
           <div
             style={{

@@ -7,19 +7,20 @@ import { Context } from "../main";
 
 const Navbar = () => {
   const [show, setShow] = useState(false);
-  const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const { isAuthenticated, setIsAuthenticated, user, setUser } = useContext(Context);
 
   const handleLogout = async () => {
     await axios
-      .get("http://localhost:5000/api/v1/user/patient/logout", {
+      .post("http://localhost:4000/api/v1/user/logout", {}, {
         withCredentials: true,
       })
       .then((res) => {
         toast.success(res.data.message);
         setIsAuthenticated(false);
+        setUser({});
       })
       .catch((err) => {
-        toast.error(err.response.data.message);
+        toast.error(err.response?.data?.message || "Logout failed");
       });
   };
 
@@ -27,6 +28,10 @@ const Navbar = () => {
 
   const goToLogin = () => {
     navigateTo("/login");
+  };
+
+  const goToRegister = () => {
+    navigateTo("/register");
   };
 
   return (
@@ -46,15 +51,25 @@ const Navbar = () => {
             <Link to={"/about"} onClick={() => setShow(!show)}>
               About Us
             </Link>
+            {isAuthenticated && user.role === "Patient" && (
+              <Link to={"/patient-dashboard"} onClick={() => setShow(!show)}>
+                My Records
+              </Link>
+            )}
           </div>
           {isAuthenticated ? (
             <button className="logoutBtn btn" onClick={handleLogout}>
               LOGOUT
             </button>
           ) : (
-            <button className="loginBtn btn" onClick={goToLogin}>
-              LOGIN
-            </button>
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button className="loginBtn btn" onClick={goToLogin}>
+                LOGIN
+              </button>
+              <button className="loginBtn btn" onClick={goToRegister}>
+                REGISTER
+              </button>
+            </div>
           )}
         </div>
         <div className="hamburger" onClick={() => setShow(!show)}>

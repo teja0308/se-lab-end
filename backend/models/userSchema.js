@@ -54,6 +54,64 @@ const userSchema = new mongoose.Schema({
   doctorDepartment:{
     type: String,
   },
+  // Extended doctor profile information
+  doctorProfile: {
+    specialty: {
+      type: String,
+    },
+    qualifications: [{
+      degree: String,
+      institution: String,
+      year: Number,
+      country: String,
+    }],
+    medicalLicense: {
+      licenseNumber: String,
+      issuingAuthority: String,
+      issueDate: Date,
+      expiryDate: Date,
+      verified: {
+        type: Boolean,
+        default: false,
+      },
+    },
+    clinicAffiliation: {
+      clinicName: String,
+      clinicAddress: String,
+      clinicPhone: String,
+      clinicEmail: String,
+    },
+    consultationFees: {
+      type: Number,
+      default: 0,
+    },
+    bio: {
+      type: String,
+    },
+    yearsOfExperience: {
+      type: Number,
+      default: 0,
+    },
+  },
+  availability: {
+    startTime: {
+      type: String,
+      default: "09:00",
+    },
+    endTime: {
+      type: String,
+      default: "17:00",
+    },
+    workingDays: {
+      type: [String],
+      default: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      enum: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    },
+    isAvailable: {
+      type: Boolean,
+      default: true,
+    }
+  },
   docAvatar: {
     public_id: String,
     url: String,

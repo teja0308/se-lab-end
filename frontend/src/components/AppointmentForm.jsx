@@ -12,42 +12,41 @@ const AppointmentForm = () => {
   const [dob, setDob] = useState("");
   const [gender, setGender] = useState("");
   const [appointmentDate, setAppointmentDate] = useState("");
-  const [department, setDepartment] = useState("Pediatrics");
   const [doctorFirstName, setDoctorFirstName] = useState("");
   const [doctorLastName, setDoctorLastName] = useState("");
   const [address, setAddress] = useState("");
   const [hasVisited, setHasVisited] = useState(false);
+  const [availableDoctors, setAvailableDoctors] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const departmentsArray = [
-    "Pediatrics",
-    "Orthopedics",
-    "Cardiology",
-    "Neurology",
-    "Oncology",
-    "Radiology",
-    "Physical Therapy",
-    "Dermatology",
-    "ENT",
-  ];
-
-  const [doctors, setDoctors] = useState([]);
+  // Fetch all doctors on component mount
   useEffect(() => {
-    const fetchDoctors = async () => {
-      const { data } = await axios.get(
-        "http://localhost:5000/api/v1/user/doctors",
-        { withCredentials: true }
-      );
-      setDoctors(data.doctors);
-      console.log(data.doctors);
+    const fetchAllDoctors = async () => {
+      setLoading(true);
+      try {
+        const { data } = await axios.get(
+          "/api/v1/user/doctors",
+          { withCredentials: true }
+        );
+        setAvailableDoctors(data.doctors || []);
+      } catch (error) {
+        console.error("Error fetching doctors:", error);
+        toast.error(
+          error.response?.data?.message || "Failed to fetch doctors"
+        );
+        setAvailableDoctors([]);
+      } finally {
+        setLoading(false);
+      }
     };
-    fetchDoctors();
+    fetchAllDoctors();
   }, []);
   const handleAppointment = async (e) => {
     e.preventDefault();
     try {
       const hasVisitedBool = Boolean(hasVisited);
       const { data } = await axios.post(
-        "http://localhost:5000/api/v1/appointment/post",
+        "http://localhost:4000/api/v1/appointment/post",
         {
           firstName,
           lastName,
@@ -57,7 +56,6 @@ const AppointmentForm = () => {
           dob,
           gender,
           appointment_date: appointmentDate,
-          department,
           doctor_firstName: doctorFirstName,
           doctor_lastName: doctorLastName,
           hasVisited: hasVisitedBool,
@@ -69,19 +67,18 @@ const AppointmentForm = () => {
         }
       );
       toast.success(data.message);
-      setFirstName(""),
-        setLastName(""),
-        setEmail(""),
-        setPhone(""),
-        setNic(""),
-        setDob(""),
-        setGender(""),
-        setAppointmentDate(""),
-        setDepartment(""),
-        setDoctorFirstName(""),
-        setDoctorLastName(""),
-        setHasVisited(""),
-        setAddress("");
+      setFirstName("");
+      setLastName("");
+      setEmail("");
+      setPhone("");
+      setNic("");
+      setDob("");
+      setGender("");
+      setAppointmentDate("");
+      setDoctorFirstName("");
+      setDoctorLastName("");
+      setHasVisited("");
+      setAddress("");
     } catch (error) {
       toast.error(error.response.data.message);
     }
@@ -149,43 +146,6 @@ const AppointmentForm = () => {
           </div>
           <div>
             <select
-              value={department}
-              onChange={(e) => {
-                setDepartment(e.target.value);
-                setDoctorFirstName("");
-                setDoctorLastName("");
-              }}
-            >
-              {departmentsArray.map((depart, index) => {
-                return (
-                  <option value={depart} key={index}>
-                    {depart}
-                  </option>
-                );
-              })}
-            </select>
-            {/* <select
-              value={`${doctorFirstName} ${doctorLastName}`}
-              onChange={(e) => {
-                const [firstName, lastName] = e.target.value.split(" ");
-                setDoctorFirstName(firstName);
-                setDoctorLastName(lastName);
-              }}
-              disabled={!department}
-            >
-              <option value="">Select Doctor</option>
-              {doctors
-                .filter((doctor) => doctor.doctorDepartment === department)
-                .map((doctor, index) => (
-                  <option
-                    value={`${doctor.firstName} ${doctor.lastName}`}
-                    key={index}
-                  >
-                    {doctor.firstName} {doctor.lastName}
-                  </option>
-                ))}
-            </select> */}
-            <select
               value={JSON.stringify({
                 firstName: doctorFirstName,
                 lastName: doctorLastName,
@@ -195,22 +155,20 @@ const AppointmentForm = () => {
                 setDoctorFirstName(firstName);
                 setDoctorLastName(lastName);
               }}
-              disabled={!department}
+              disabled={loading}
             >
-              <option value="">Select Doctor</option>
-              {doctors
-                .filter((doctor) => doctor.doctorDepartment === department)
-                .map((doctor, index) => (
-                  <option
-                    key={index}
-                    value={JSON.stringify({
-                      firstName: doctor.firstName,
-                      lastName: doctor.lastName,
-                    })}
-                  >
-                    {doctor.firstName} {doctor.lastName}
-                  </option>
-                ))}
+              <option value="">{loading ? "Loading..." : "Select Doctor"}</option>
+              {availableDoctors.map((doctor, index) => (
+                <option
+                  key={index}
+                  value={JSON.stringify({
+                    firstName: doctor.firstName,
+                    lastName: doctor.lastName,
+                  })}
+                >
+                  Dr. {doctor.firstName} {doctor.lastName} - {doctor.doctorDepartment}
+                </option>
+              ))}
             </select>
           </div>
           <textarea
